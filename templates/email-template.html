@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Daily Job Digest – {{DATE}}</title>
+  <style>
+    body { font-family: Arial, Helvetica, sans-serif; font-size: 14px; color: #1a1a1a; background: #f5f5f5; margin: 0; padding: 0; }
+    .wrapper { max-width: 680px; margin: 0 auto; background: #fff; }
+    .header { background: #1a1a2e; color: #fff; padding: 28px 32px; }
+    .header h1 { font-size: 22px; margin: 0 0 6px; }
+    .header p { margin: 0; opacity: 0.8; font-size: 13px; }
+    .summary { background: #eef2ff; padding: 16px 32px; font-size: 13px; color: #333; border-bottom: 1px solid #dde3ff; }
+    .content { padding: 24px 32px; }
+    .job-card { border: 1px solid #e0e0e0; border-radius: 8px; padding: 20px; margin-bottom: 20px; background: #fff; }
+    .job-card .rank { font-size: 11px; font-weight: bold; color: #666; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 4px; }
+    .job-card h2 { font-size: 17px; color: #1a1a2e; margin: 0 0 4px; }
+    .job-card .company { font-size: 13px; color: #555; margin-bottom: 12px; }
+    .score-bar { display: flex; gap: 16px; background: #f8f9ff; border-radius: 6px; padding: 10px 14px; margin-bottom: 14px; }
+    .score-item { text-align: center; }
+    .score-item .label { font-size: 10px; color: #888; text-transform: uppercase; }
+    .score-item .value { font-size: 18px; font-weight: bold; color: #1a1a2e; }
+    .section-label { font-size: 11px; font-weight: bold; color: #888; text-transform: uppercase; letter-spacing: 0.5px; margin: 12px 0 4px; }
+    .tag-row { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+    .tag { display: inline-block; padding: 3px 8px; border-radius: 4px; font-size: 12px; }
+    .tag.green { background: #e8f5e9; color: #2e7d32; }
+    .tag.red { background: #fce4e4; color: #c62828; }
+    .tag.gap { background: #fff3e0; color: #e65100; }
+    .tag.match { background: #e3f2fd; color: #1565c0; }
+    .why { font-size: 13px; color: #333; margin-bottom: 10px; font-style: italic; }
+    .details-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; font-size: 12px; margin-bottom: 12px; color: #444; }
+    .btn-row { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 14px; }
+    .btn { display: inline-block; padding: 8px 16px; border-radius: 5px; font-size: 13px; font-weight: bold; text-decoration: none; }
+    .btn-primary { background: #1a1a2e; color: #fff; }
+    .btn-secondary { background: #f0f0f0; color: #333; border: 1px solid #ccc; }
+    .stats { background: #f8f9ff; border-radius: 8px; padding: 18px 20px; margin-bottom: 20px; }
+    .stats h3 { font-size: 14px; margin: 0 0 10px; color: #1a1a2e; }
+    .stats-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+    .stat { text-align: center; }
+    .stat .num { font-size: 22px; font-weight: bold; color: #1a1a2e; }
+    .stat .lbl { font-size: 11px; color: #888; }
+    .cta { background: #1a1a2e; color: #fff; padding: 20px 32px; border-radius: 0 0 8px 8px; }
+    .cta p { margin: 4px 0; font-size: 13px; opacity: 0.85; }
+    .footer { padding: 16px 32px; font-size: 11px; color: #999; text-align: center; }
+    @media (max-width: 480px) {
+      .content, .header, .summary, .cta, .footer { padding-left: 16px; padding-right: 16px; }
+      .details-grid, .stats-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+<div class="wrapper">
+  <div class="header">
+    <h1>Your Daily Job Matches</h1>
+    <p>{{DATE}} &nbsp;·&nbsp; {{TOTAL_RECOMMENDED}} recommended out of {{TOTAL_FOUND}} found</p>
+  </div>
+
+  <div class="summary">
+    ✓ Scanned 7 German job portals &nbsp;·&nbsp; ✓ Analysis complete &nbsp;·&nbsp; ✓ Top picks below
+  </div>
+
+  <div class="content">
+    {{JOB_CARDS}}
+
+    <div class="stats">
+      <h3>Today's Stats</h3>
+      <div class="stats-grid">
+        <div class="stat"><div class="num">{{TOTAL_FOUND}}</div><div class="lbl">Jobs Found</div></div>
+        <div class="stat"><div class="num">{{TOTAL_RECOMMENDED}}</div><div class="lbl">Recommended</div></div>
+        <div class="stat"><div class="num">{{AVG_SCORE}}</div><div class="lbl">Avg Score /5</div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="cta">
+    <p><strong>What's Next?</strong></p>
+    <p>1. Review the matches above &nbsp; 2. Download your German CV &amp; cover letter &nbsp; 3. Apply!</p>
+    <p style="margin-top:10px; opacity:0.6;">Next digest: Tomorrow at 10:15 AM CET &nbsp;·&nbsp; Career-Ops German</p>
+  </div>
+
+  <div class="footer">
+    Career-Ops German | Automated Job Search System<br/>
+    Scans: LinkedIn.de, Stepstone.de, Indeed.de, Xing.de, Glassdoor.de, Joblift.de, Honeypot.io
+  </div>
+</div>
+</body>
+</html>
