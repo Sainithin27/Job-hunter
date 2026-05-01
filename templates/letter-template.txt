@@ -1,0 +1,19 @@
+Sai Nithin
+Deggendorf, Bayern, Deutschland
+{{EMAIL}}
+{{PHONE}}
+
+{{DATE}}
+
+{{COMPANY_NAME}}
+{{COMPANY_ADDRESS}}
+
+Betreff: Bewerbung als {{JOB_TITLE}}
+
+{{LETTER_BODY}}
+
+Mit freundlichen Grüßen,
+
+Sai Nithin
+{{PHONE}}
+{{EMAIL}}

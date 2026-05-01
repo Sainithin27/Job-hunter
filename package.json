@@ -1,0 +1,27 @@
+{
+  "name": "career-ops-german",
+  "version": "1.0.0",
+  "description": "Automated daily job search system for MSc AI/Data Science students in Germany",
+  "type": "module",
+  "scripts": {
+    "scrape:jobs":      "node --env-file=.env src/index.js scrape",
+    "analyze:jobs":     "node --env-file=.env src/index.js analyze",
+    "generate:cvs":     "node --env-file=.env src/index.js generate-cvs",
+    "generate:letters": "node --env-file=.env src/index.js generate-letters",
+    "send:email":       "node --env-file=.env src/index.js send-email",
+    "daily-scan":       "node --env-file=.env src/index.js daily",
+    "notify:error":     "node src/index.js notify-error"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^0.27.0",
+    "@google/generative-ai": "^0.15.0",
+    "@supabase/supabase-js": "^2.43.0",
+    "html-pdf-node": "^1.0.8",
+    "nodemailer": "^6.9.13",
+    "playwright": "^1.44.0",
+    "uuid": "^10.0.0"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}

@@ -1,0 +1,102 @@
+name: Daily Job Scan
+
+on:
+  schedule:
+    # 9 AM UTC = 10 AM CET (11 AM CEST in summer)
+    - cron: '0 9 * * *'
+  workflow_dispatch:
+    inputs:
+      skip_email:
+        description: 'Skip sending email (for dry-run testing)'
+        type: boolean
+        default: false
+
+jobs:
+  daily-scan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '18'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Install Playwright Chromium + system deps
+        run: npx playwright install chromium --with-deps
+
+      - name: Scrape job portals
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_API_KEY: ${{ secrets.SUPABASE_API_KEY }}
+          LOG_LEVEL: info
+        run: npm run scrape:jobs
+
+      - name: Analyze jobs with Claude
+        env:
+          CLAUDE_API_KEY: ${{ secrets.CLAUDE_API_KEY }}
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_API_KEY: ${{ secrets.SUPABASE_API_KEY }}
+          LOG_LEVEL: info
+        run: npm run analyze:jobs
+
+      - name: Generate German CVs (Gemini)
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_API_KEY: ${{ secrets.SUPABASE_API_KEY }}
+          FROM_EMAIL: ${{ secrets.FROM_EMAIL }}
+          USER_PHONE: ${{ secrets.USER_PHONE }}
+          LOG_LEVEL: info
+        run: npm run generate:cvs
+
+      - name: Generate cover letters (Gemini)
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_API_KEY: ${{ secrets.SUPABASE_API_KEY }}
+          FROM_EMAIL: ${{ secrets.FROM_EMAIL }}
+          USER_PHONE: ${{ secrets.USER_PHONE }}
+          LOG_LEVEL: info
+        run: npm run generate:letters
+
+      - name: Send email digest
+        if: ${{ inputs.skip_email != true }}
+        env:
+          FROM_EMAIL: ${{ secrets.FROM_EMAIL }}
+          GMAIL_APP_PASSWORD: ${{ secrets.GMAIL_APP_PASSWORD }}
+          USER_EMAIL: ${{ secrets.USER_EMAIL }}
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_API_KEY: ${{ secrets.SUPABASE_API_KEY }}
+          LOG_LEVEL: info
+        run: npm run send:email
+
+      - name: Upload error screenshots (on failure)
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: scraper-debug-screenshots
+          path: /tmp/*-error.png
+          if-no-files-found: ignore
+          retention-days: 7
+
+      - name: Send failure notification
+        if: failure()
+        env:
+          FROM_EMAIL: ${{ secrets.FROM_EMAIL }}
+          GMAIL_APP_PASSWORD: ${{ secrets.GMAIL_APP_PASSWORD }}
+          USER_EMAIL: ${{ secrets.USER_EMAIL }}
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_API_KEY: ${{ secrets.SUPABASE_API_KEY }}
+          LOG_LEVEL: info
+        run: npm run notify:error
+
+      - name: Log completion
+        run: echo "Daily job scan completed at $(date -u)"
