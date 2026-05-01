@@ -18,7 +18,7 @@ Generate a professional German CV (Lebenslauf) in DIN 5008 format for the candid
 - **Masters in AI and Data Science** — Technische Hochschule Deggendorf, Bavaria, Germany | 2025 – present
   - Focus: Machine Learning, Deep Learning, Data Engineering, Statistical Analysis, AI Systems
 - **Bacholors in Data** — Siva Sivani Institution of Management , Hyderabad, India | 2020 – 2023
-  - e.g.  B.Sc Data Science
+  - B.Sc Data Science
 
 ---
 
