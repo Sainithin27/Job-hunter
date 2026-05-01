@@ -15,10 +15,10 @@ Generate a professional German CV (Lebenslauf) in DIN 5008 format for the candid
 
 ## Education
 
-- **MSc Data Science** — Technische Hochschule Deggendorf, Bavaria, Germany | 2024 – present
+- **Masters in AI and Data Science** — Technische Hochschule Deggendorf, Bavaria, Germany | 2025 – present
   - Focus: Machine Learning, Deep Learning, Data Engineering, Statistical Analysis, AI Systems
-- **[ADD YOUR BACHELOR DEGREE HERE]** — [University Name], Hyderabad, India | [Start Year] – 2023
-  - e.g. B.Tech Computer Science / B.Sc IT / BCA
+- **Bacholors in Data** — Siva Sivani Institution of Management , Hyderabad, India | 2020 – 2023
+  - e.g.  B.Sc Data Science
 
 ---
 
