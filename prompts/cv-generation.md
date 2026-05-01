@@ -8,7 +8,7 @@ Generate a professional German CV (Lebenslauf) in DIN 5008 format for the candid
 **Address:** Deggendorf, Bavaria, Germany
 **Email:** sainithinreddy27@gmail.com
 **Phone:** +49 15510823308
-**LinkedIn:** https://www.linkedin.com/in/sainithin27
+**LinkedIn:** [https://www.linkedin.com/in/sainithin27](https://www.linkedin.com/in/sainithinreddy27/)
 **GitHub:** https://github.com/sainithin27
 
 **Education:**
