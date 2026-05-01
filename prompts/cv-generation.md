@@ -6,7 +6,7 @@ Generate a professional German CV (Lebenslauf) in DIN 5008 format for the candid
 
 **Name:** Sai Nithin
 **Address:** Deggendorf, Bavaria, Germany
-**Email:** [USER_EMAIL — to be filled from .env]
+**Email:** sainithinreddy27@gmail.com .env]
 **Phone:** [USER_PHONE — add in .env.example]
 **LinkedIn:** https://www.linkedin.com/in/sainithin27
 **GitHub:** https://github.com/sainithin27
