@@ -24,11 +24,6 @@ Generate a professional German CV (Lebenslauf) in DIN 5008 format for the candid
 
 ## Work Experience (full detail — use bullets selectively per job when generating CV)
 
-### Amazon | Warehouse Logistics Specialist | 2024 – present | Deggendorf, Germany (part-time, ~20h/week)
-- Managed and processed inventory of 500+ items daily using digital tracking systems
-- Applied data-driven approaches to optimize item placement and reduce retrieval time
-- Collaborated in multicultural teams to meet daily throughput targets consistently
-- Demonstrated reliability and precision in high-volume, time-sensitive environments
 
 ### Trainee Engineer | Centillion Solutions LLC | May 2024 – Feb 2025 | Hyderabad, India | Full-time
 - Developed Python scripts to automate data extraction and reporting workflows, reducing manual effort by ~40%
@@ -38,10 +33,6 @@ Generate a professional German CV (Lebenslauf) in DIN 5008 format for the candid
 - Supported cross-functional teams with SQL-based data queries and ad-hoc analytics requests
 - Skills used: Python, SQL, Power BI, Linux, Data Migration, Cloud Platforms, Automation, AutoCAD
 
-### Zenjob SE | Flexible Temporary Worker | 2023 – 2024 | Bavaria, Germany (part-time, via agency)
-- Completed 20+ assignments across logistics, retail, and hospitality sectors
-- Adapted quickly to new environments and work requirements with zero onboarding issues
-- Maintained excellent performance ratings across all assignments (TK health insurance)
 
 ### Information Technology Associate | Sutherland | Sep 2023 – Mar 2024 | Hyderabad, India | Full-time
 - Provided Tier 1/2 technical support to enterprise clients, resolving infrastructure and software issues with high customer satisfaction
@@ -50,21 +41,12 @@ Generate a professional German CV (Lebenslauf) in DIN 5008 format for the candid
 - Collaborated with global teams to handle data-related tickets and cloud service requests
 - Skills used: IT Infrastructure, Technical Support, Network Diagnostics, Documentation, Cloud Services
 
-### Domino's Pizza | Delivery Driver & Customer Service | 2023 | Deggendorf, Germany (part-time)
-- Delivered 30–40 orders per shift with 98%+ on-time accuracy
-- Handled customer inquiries and special requests in German-speaking environment
-- Managed order tracking and route optimization to minimize delivery times
 
 ### Visual & Content Creator | chotu | May 2023 – Sep 2023 | Hyderabad, India | Freelance
 - Created and managed digital content for social media channels, growing audience engagement
 - Designed visual assets and marketing collateral using digital tools
 - Managed content calendar and maintained consistent brand voice across platforms
 - Skills used: Digital Marketing, Content Creation, Social Media Management
-
-### Café Rivora | Content Strategist & Social Media Manager | 2023 | Remote | Freelance
-- Designed and executed Instagram content calendar, growing engagement by 15%
-- Produced 20+ Reels using cinematic videography and storytelling frameworks
-- Applied analytics to track post performance and iteratively improve content strategy
 
 ---
 
@@ -75,7 +57,7 @@ Generate a professional German CV (Lebenslauf) in DIN 5008 format for the candid
 - Integrates real-time financial data scraping (Playwright), AI-driven analysis (Claude Sonnet 4.6), and persistent storage (Supabase PostgreSQL)
 - Deployed on Railway with automated daily scheduled runs — zero manual intervention required
 - Stack: Python, Claude API (Anthropic SDK), Playwright, Supabase, PostgreSQL, Railway
-- GitHub: https://github.com/sainithin27
+- GitHub: [https://github.com/sainithin27](https://github.com/Sainithin27/stock-agent)
 
 ### Career-Ops German — Automated Job Search System (2025)
 - End-to-end automated pipeline scraping 7 German job portals daily (LinkedIn, Stepstone, Indeed, Xing, Glassdoor, Joblift, Honeypot)
