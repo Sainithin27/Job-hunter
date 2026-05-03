@@ -16,6 +16,18 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 60
 
+    # All secrets available to every step — fixes exit code 9 crash on import
+    env:
+      SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+      SUPABASE_API_KEY: ${{ secrets.SUPABASE_API_KEY }}
+      CLAUDE_API_KEY: ${{ secrets.CLAUDE_API_KEY }}
+      GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+      FROM_EMAIL: ${{ secrets.FROM_EMAIL }}
+      GMAIL_APP_PASSWORD: ${{ secrets.GMAIL_APP_PASSWORD }}
+      USER_EMAIL: ${{ secrets.USER_EMAIL }}
+      USER_PHONE: ${{ secrets.USER_PHONE }}
+      LOG_LEVEL: info
+
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
@@ -33,49 +45,19 @@ jobs:
         run: npx playwright install chromium --with-deps
 
       - name: Scrape job portals
-        env:
-          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
-          SUPABASE_API_KEY: ${{ secrets.SUPABASE_API_KEY }}
-          LOG_LEVEL: info
         run: npm run scrape:jobs
 
       - name: Analyze jobs with Claude
-        env:
-          CLAUDE_API_KEY: ${{ secrets.CLAUDE_API_KEY }}
-          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
-          SUPABASE_API_KEY: ${{ secrets.SUPABASE_API_KEY }}
-          LOG_LEVEL: info
         run: npm run analyze:jobs
 
       - name: Generate German CVs (Gemini)
-        env:
-          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
-          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
-          SUPABASE_API_KEY: ${{ secrets.SUPABASE_API_KEY }}
-          FROM_EMAIL: ${{ secrets.FROM_EMAIL }}
-          USER_PHONE: ${{ secrets.USER_PHONE }}
-          LOG_LEVEL: info
         run: npm run generate:cvs
 
       - name: Generate cover letters (Gemini)
-        env:
-          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
-          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
-          SUPABASE_API_KEY: ${{ secrets.SUPABASE_API_KEY }}
-          FROM_EMAIL: ${{ secrets.FROM_EMAIL }}
-          USER_PHONE: ${{ secrets.USER_PHONE }}
-          LOG_LEVEL: info
         run: npm run generate:letters
 
       - name: Send email digest
         if: ${{ inputs.skip_email != true }}
-        env:
-          FROM_EMAIL: ${{ secrets.FROM_EMAIL }}
-          GMAIL_APP_PASSWORD: ${{ secrets.GMAIL_APP_PASSWORD }}
-          USER_EMAIL: ${{ secrets.USER_EMAIL }}
-          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
-          SUPABASE_API_KEY: ${{ secrets.SUPABASE_API_KEY }}
-          LOG_LEVEL: info
         run: npm run send:email
 
       - name: Upload error screenshots (on failure)
@@ -89,13 +71,6 @@ jobs:
 
       - name: Send failure notification
         if: failure()
-        env:
-          FROM_EMAIL: ${{ secrets.FROM_EMAIL }}
-          GMAIL_APP_PASSWORD: ${{ secrets.GMAIL_APP_PASSWORD }}
-          USER_EMAIL: ${{ secrets.USER_EMAIL }}
-          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
-          SUPABASE_API_KEY: ${{ secrets.SUPABASE_API_KEY }}
-          LOG_LEVEL: info
         run: npm run notify:error
 
       - name: Log completion
