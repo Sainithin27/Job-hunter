@@ -1,19 +1,15 @@
 import { hashJob, upsertJob } from '../database/supabase.js';
 import { logger } from '../utils/logger.js';
-import { LinkedInScraper } from './linkedin.js';
 import { StepstoneScraper } from './stepstone.js';
-import { IndeedScraper } from './indeed.js';
-import { XingScraper } from './xing.js';
-import { GlassdoorScraper } from './glassdoor.js';
 import { JobliftScraper } from './joblift.js';
 import { HoneypotScraper } from './honeypot.js';
 
 const SCRAPERS = [
-  LinkedInScraper,
+  // LinkedInScraper,   // blocks bots
   StepstoneScraper,
-  IndeedScraper,
-  XingScraper,
-  GlassdoorScraper,
+  // IndeedScraper,     // blocks bots
+  // XingScraper,       // requires login
+  // GlassdoorScraper,  // blocks bots
   JobliftScraper,
   HoneypotScraper,
 ];
