@@ -1,8 +1,13 @@
 import { hashJob, upsertJob } from '../database/supabase.js';
 import { logger } from '../utils/logger.js';
-import { StepstoneScraper } from './stepstone.js';
-import { JobliftScraper } from './joblift.js';
-import { HoneypotScraper } from './honeypot.js';
+import { scrapeArbeitnow } from './arbeitnow.js';
+
+export async function scrapeAndStore() {
+  logger.info('scraping: starting Arbeitnow API');
+  const count = await scrapeArbeitnow();
+  logger.info('scraping: complete', { uniqueJobs: count });
+  return count;
+}
 
 const SCRAPERS = [
   // LinkedInScraper,   // blocks bots
