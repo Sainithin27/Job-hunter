@@ -10,9 +10,11 @@ export function calculateFinalScore(analysis) {
   return Math.round(score * 100) / 100;
 }
 
-export function filterAndRank(scoredJobs) {
+export function filterAndRank(scoredJobs, excludeJobIds = []) {
+  const excluded = new Set(excludeJobIds);
   return scoredJobs
     .filter(j => j.analysis?.final_score != null && j.analysis.final_score >= config.scoring.minScore)
+    .filter(j => !excluded.has(j.job?.id))
     .sort((a, b) => b.analysis.final_score - a.analysis.final_score)
     .slice(0, config.scoring.topN);
 }

@@ -4,7 +4,7 @@ import { fileURLToPath } from 'url';
 import { dirname, join } from 'path';
 import { config } from '../utils/config.js';
 import { logger } from '../utils/logger.js';
-import { getTodaysTopRecommendations, getTodaysJobCount, logEmail } from '../database/supabase.js';
+import { getTodaysTopRecommendations, getTodaysJobCount, logEmail, markRecommendationsEmailed } from '../database/supabase.js';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const EMAIL_TEMPLATE = readFileSync(join(__dirname, '../../templates/email-template.html'), 'utf-8');
@@ -17,6 +17,33 @@ const transporter = nodemailer.createTransport({
   },
 });
 
+function scoreBadgeClass(score) {
+  const n = parseFloat(score);
+  if (n >= 4.0) return 'green';
+  if (n >= 3.5) return 'amber';
+  return 'red';
+}
+
+function rankClass(rank) {
+  if (rank === 1) return 'rank-1';
+  if (rank === 2) return 'rank-2';
+  if (rank === 3) return 'rank-3';
+  return '';
+}
+
+function buildFlagList(items, cssClass) {
+  if (!items || items.length === 0) return '';
+  const label = cssClass === 'green' ? 'Green Flags' : cssClass === 'red' ? 'Red Flags' : 'Skill Gaps (Learning)';
+  const lis = items.map(f => `<li>${escapeHtml(String(f))}</li>`).join('\n    ');
+  return `
+  <div class="flag-section">
+    <div class="flag-label ${cssClass}">${label}</div>
+    <ul class="flag-list ${cssClass}">
+    ${lis}
+    </ul>
+  </div>`;
+}
+
 function buildJobCard(rec, index) {
   const job = rec.jobs;
   const analysis = rec.job_analyses;
@@ -25,42 +52,50 @@ function buildJobCard(rec, index) {
   const score = analysis?.final_score?.toFixed(1) ?? '?';
   const prob = analysis?.probability_percent ?? '?';
   const whyMatch = analysis?.why_match ?? '';
-  const greenFlags = (analysis?.green_flags ?? []).map(f => `<span class="tag green">✓ ${f}</span>`).join(' ');
-  const redFlags = (analysis?.red_flags ?? []).map(f => `<span class="tag red">⚠ ${f}</span>`).join(' ');
-  const skillGaps = (analysis?.skill_gaps ?? []).map(s => `<span class="tag gap">📚 ${s}</span>`).join(' ');
+  const badgeClass = scoreBadgeClass(score);
+
+  const greenSection = buildFlagList(analysis?.green_flags, 'green');
+  const redSection   = buildFlagList(analysis?.red_flags, 'red');
+  const gapSection   = buildFlagList(analysis?.skill_gaps, 'gap');
 
   return `
 <div class="job-card">
-  <div class="rank">#${rank} Match</div>
-  <h2>${escapeHtml(job?.title ?? 'Unknown Role')}</h2>
-  <div class="company">@ ${escapeHtml(job?.company ?? 'Unknown Company')}
-    ${job?.location ? ` · ${escapeHtml(job.location)}` : ''}
-    ${job?.remote_status ? ` · ${escapeHtml(job.remote_status)}` : ''}
+  <div class="card-top ${rankClass(rank)}">
+    <div class="rank-label">#${rank} Match</div>
+    <div class="job-title-row">
+      <h2 class="job-title">${escapeHtml(job?.title ?? 'Unknown Role')}</h2>
+      <span class="score-badge ${badgeClass}">${score}/5</span>
+    </div>
+    <div class="company-line">
+      <strong>${escapeHtml(job?.company ?? 'Unknown Company')}</strong>
+      ${job?.location ? ` &nbsp;·&nbsp; ${escapeHtml(job.location)}` : ''}
+      ${job?.remote_status ? ` &nbsp;·&nbsp; ${escapeHtml(job.remote_status)}` : ''}
+    </div>
   </div>
 
-  <div class="score-bar">
-    <div class="score-item">
-      <div class="label">Match Score</div>
-      <div class="value">${score}<span style="font-size:12px;font-weight:normal">/5</span></div>
+  <div class="score-row">
+    <div class="score-cell">
+      <div class="sc-label">Match Score</div>
+      <div class="sc-value">${score}<span class="sc-unit">/5</span></div>
     </div>
-    <div class="score-item">
-      <div class="label">Success Probability</div>
-      <div class="value">${prob}<span style="font-size:12px;font-weight:normal">%</span></div>
+    <div class="score-cell">
+      <div class="sc-label">Success Probability</div>
+      <div class="sc-value">${prob}<span class="sc-unit">%</span></div>
     </div>
-    ${job?.hours_per_week ? `<div class="score-item"><div class="label">Hours/Week</div><div class="value" style="font-size:14px">${escapeHtml(job.hours_per_week)}</div></div>` : ''}
-    ${job?.salary_range ? `<div class="score-item"><div class="label">Salary</div><div class="value" style="font-size:14px">${escapeHtml(job.salary_range)}</div></div>` : ''}
+    ${job?.hours_per_week ? `<div class="score-cell"><div class="sc-label">Hours/Week</div><div class="sc-value" style="font-size:15px">${escapeHtml(job.hours_per_week)}</div></div>` : ''}
+    ${job?.salary_range ? `<div class="score-cell"><div class="sc-label">Salary</div><div class="sc-value" style="font-size:14px">${escapeHtml(job.salary_range)}</div></div>` : ''}
   </div>
 
-  ${whyMatch ? `<div class="why">"${escapeHtml(whyMatch)}"</div>` : ''}
+  ${whyMatch ? `<div class="why-box">"${escapeHtml(whyMatch)}"</div>` : ''}
 
-  ${greenFlags ? `<div class="section-label">Green Flags</div><div class="tag-row">${greenFlags}</div>` : ''}
-  ${redFlags ? `<div class="section-label">Red Flags</div><div class="tag-row">${redFlags}</div>` : ''}
-  ${skillGaps ? `<div class="section-label">Skill Gaps (Learning Opportunities)</div><div class="tag-row">${skillGaps}</div>` : ''}
+  ${greenSection}
+  ${redSection}
+  ${gapSection}
 
   <div class="btn-row">
-    ${job?.job_url ? `<a href="${escapeHtml(job.job_url)}" class="btn btn-primary">View & Apply →</a>` : ''}
-    <span class="btn btn-secondary">CV attached as PDF</span>
-    <span class="btn btn-secondary">Cover letter attached</span>
+    ${job?.job_url ? `<a href="${escapeHtml(job.job_url)}" class="btn btn-primary">View &amp; Apply →</a>` : ''}
+    <span class="btn btn-secondary">📄 CV attached</span>
+    <span class="btn btn-secondary">✉️ Cover letter attached</span>
   </div>
 </div>`;
 }
@@ -119,12 +154,13 @@ export async function sendDailyDigest() {
 
   const html = EMAIL_TEMPLATE
     .replace('{{JOB_CARDS}}', jobCards)
-    .replace(/{{DATE}}/g, dd)
-    .replace('{{TOTAL_FOUND}}', String(totalFound))
-    .replace('{{TOTAL_RECOMMENDED}}', String(recs.length))
-    .replace('{{AVG_SCORE}}', avgScore);
+    .replace(/\{\{DATE\}\}/g, dd)
+    .replace(/\{\{TOTAL_FOUND\}\}/g, String(totalFound))
+    .replace(/\{\{TOTAL_RECOMMENDED\}\}/g, String(recs.length))
+    .replace(/\{\{TOTAL_RECOMMENDED_PLURAL\}\}/g, recs.length !== 1 ? 'es' : '')
+    .replace(/\{\{AVG_SCORE\}\}/g, avgScore);
 
-  const subject = `[${dd}] ${recs.length} AI/ML Jobs Matched for You - Daily Digest`;
+  const subject = `Sai – ${recs.length} AI/ML job${recs.length !== 1 ? 's' : ''} found for you | ${dd}`;
   const attachments = buildAttachments(recs);
 
   logger.info('email-service: sending digest', {
@@ -147,6 +183,8 @@ export async function sendDailyDigest() {
     messageId = info.messageId;
     status = 'sent';
     logger.info('email-service: sent successfully', { messageId });
+    // Mark these recommendations as emailed so evening run skips them
+    await markRecommendationsEmailed(recs.map(r => r.id));
   } catch (err) {
     logger.error('email-service: send failed', { err: err.message });
     status = 'failed';

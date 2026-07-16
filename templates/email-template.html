@@ -5,83 +5,154 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Daily Job Digest – {{DATE}}</title>
   <style>
-    body { font-family: Arial, Helvetica, sans-serif; font-size: 14px; color: #1a1a1a; background: #f5f5f5; margin: 0; padding: 0; }
-    .wrapper { max-width: 680px; margin: 0 auto; background: #fff; }
-    .header { background: #1a1a2e; color: #fff; padding: 28px 32px; }
-    .header h1 { font-size: 22px; margin: 0 0 6px; }
-    .header p { margin: 0; opacity: 0.8; font-size: 13px; }
-    .summary { background: #eef2ff; padding: 16px 32px; font-size: 13px; color: #333; border-bottom: 1px solid #dde3ff; }
+    * { box-sizing: border-box; }
+    body { font-family: Arial, Helvetica, sans-serif; font-size: 14px; color: #1a1a1a; background: #edf0f5; margin: 0; padding: 20px 0; }
+    .wrapper { max-width: 640px; margin: 0 auto; background: #ffffff; border-radius: 12px; overflow: hidden; box-shadow: 0 2px 12px rgba(0,0,0,0.08); }
+
+    /* Header */
+    .header { background: linear-gradient(135deg, #0f172a 0%, #1e3a5f 100%); color: #fff; padding: 30px 32px 24px; }
+    .header-top { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; }
+    .header-icon { font-size: 28px; }
+    .header-brand { font-size: 12px; letter-spacing: 1.5px; text-transform: uppercase; opacity: 0.6; }
+    .header-title { font-size: 24px; font-weight: bold; margin: 0 0 6px; }
+    .header-sub { font-size: 13px; opacity: 0.75; margin: 0; }
+    .header-badge { display: inline-block; background: #3b82f6; color: #fff; font-size: 13px; font-weight: bold; padding: 4px 12px; border-radius: 20px; margin-top: 12px; }
+
+    /* Summary bar */
+    .summary { background: #f0f4ff; padding: 12px 32px; font-size: 12px; color: #4b5563; border-bottom: 1px solid #dde3ff; display: flex; gap: 20px; flex-wrap: wrap; }
+    .summary span::before { content: "✓ "; color: #3b82f6; font-weight: bold; }
+
+    /* Content area */
     .content { padding: 24px 32px; }
-    .job-card { border: 1px solid #e0e0e0; border-radius: 8px; padding: 20px; margin-bottom: 20px; background: #fff; }
-    .job-card .rank { font-size: 11px; font-weight: bold; color: #666; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 4px; }
-    .job-card h2 { font-size: 17px; color: #1a1a2e; margin: 0 0 4px; }
-    .job-card .company { font-size: 13px; color: #555; margin-bottom: 12px; }
-    .score-bar { display: flex; gap: 16px; background: #f8f9ff; border-radius: 6px; padding: 10px 14px; margin-bottom: 14px; }
-    .score-item { text-align: center; }
-    .score-item .label { font-size: 10px; color: #888; text-transform: uppercase; }
-    .score-item .value { font-size: 18px; font-weight: bold; color: #1a1a2e; }
-    .section-label { font-size: 11px; font-weight: bold; color: #888; text-transform: uppercase; letter-spacing: 0.5px; margin: 12px 0 4px; }
-    .tag-row { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
-    .tag { display: inline-block; padding: 3px 8px; border-radius: 4px; font-size: 12px; }
-    .tag.green { background: #e8f5e9; color: #2e7d32; }
-    .tag.red { background: #fce4e4; color: #c62828; }
-    .tag.gap { background: #fff3e0; color: #e65100; }
-    .tag.match { background: #e3f2fd; color: #1565c0; }
-    .why { font-size: 13px; color: #333; margin-bottom: 10px; font-style: italic; }
-    .details-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; font-size: 12px; margin-bottom: 12px; color: #444; }
-    .btn-row { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 14px; }
-    .btn { display: inline-block; padding: 8px 16px; border-radius: 5px; font-size: 13px; font-weight: bold; text-decoration: none; }
-    .btn-primary { background: #1a1a2e; color: #fff; }
-    .btn-secondary { background: #f0f0f0; color: #333; border: 1px solid #ccc; }
-    .stats { background: #f8f9ff; border-radius: 8px; padding: 18px 20px; margin-bottom: 20px; }
-    .stats h3 { font-size: 14px; margin: 0 0 10px; color: #1a1a2e; }
-    .stats-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
-    .stat { text-align: center; }
-    .stat .num { font-size: 22px; font-weight: bold; color: #1a1a2e; }
-    .stat .lbl { font-size: 11px; color: #888; }
-    .cta { background: #1a1a2e; color: #fff; padding: 20px 32px; border-radius: 0 0 8px 8px; }
+
+    /* Job card */
+    .job-card { border: 1px solid #e5e7eb; border-radius: 10px; margin-bottom: 24px; overflow: hidden; }
+    .card-top { padding: 18px 20px 14px; border-left: 5px solid #94a3b8; }
+    .card-top.rank-1 { border-left-color: #f59e0b; }
+    .card-top.rank-2 { border-left-color: #9ca3af; }
+    .card-top.rank-3 { border-left-color: #b45309; }
+    .rank-label { font-size: 11px; font-weight: bold; color: #6b7280; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 4px; }
+    .job-title-row { display: flex; align-items: flex-start; gap: 10px; flex-wrap: wrap; margin-bottom: 4px; }
+    .job-title { font-size: 18px; font-weight: bold; color: #0f172a; margin: 0; }
+    .score-badge { display: inline-block; padding: 3px 10px; border-radius: 20px; font-size: 13px; font-weight: bold; white-space: nowrap; margin-top: 2px; }
+    .score-badge.green  { background: #dcfce7; color: #15803d; }
+    .score-badge.amber  { background: #fef9c3; color: #92400e; }
+    .score-badge.red    { background: #fee2e2; color: #b91c1c; }
+    .company-line { font-size: 13px; color: #6b7280; margin-bottom: 0; }
+    .company-line strong { color: #374151; }
+
+    /* Score row */
+    .score-row { display: flex; gap: 0; border-top: 1px solid #f3f4f6; border-bottom: 1px solid #f3f4f6; background: #f9fafb; }
+    .score-cell { flex: 1; text-align: center; padding: 10px 8px; border-right: 1px solid #f3f4f6; }
+    .score-cell:last-child { border-right: none; }
+    .score-cell .sc-label { font-size: 10px; color: #9ca3af; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 3px; }
+    .score-cell .sc-value { font-size: 20px; font-weight: bold; color: #0f172a; }
+    .score-cell .sc-unit { font-size: 11px; color: #9ca3af; font-weight: normal; }
+
+    /* Why match */
+    .why-box { background: #eff6ff; border-left: 3px solid #3b82f6; padding: 10px 14px; margin: 14px 20px; border-radius: 0 6px 6px 0; font-size: 13px; color: #1e40af; font-style: italic; line-height: 1.5; }
+
+    /* Flag sections */
+    .flag-section { padding: 0 20px 4px; }
+    .flag-label { font-size: 11px; font-weight: bold; text-transform: uppercase; letter-spacing: 0.8px; margin: 12px 0 6px; display: flex; align-items: center; gap: 6px; }
+    .flag-label.green { color: #15803d; }
+    .flag-label.red   { color: #b91c1c; }
+    .flag-label.gap   { color: #92400e; }
+    .flag-list { list-style: none; margin: 0 0 4px; padding: 0; }
+    .flag-list li { font-size: 13px; color: #374151; padding: 3px 0 3px 20px; position: relative; line-height: 1.45; }
+    .flag-list li::before { position: absolute; left: 0; }
+    .flag-list.green li::before { content: "✓"; color: #15803d; font-weight: bold; }
+    .flag-list.red   li::before { content: "⚠"; color: #b91c1c; }
+    .flag-list.gap   li::before { content: "📚"; }
+
+    /* Buttons */
+    .btn-row { padding: 16px 20px 20px; display: flex; gap: 10px; flex-wrap: wrap; border-top: 1px solid #f3f4f6; margin-top: 8px; }
+    .btn { display: inline-block; padding: 9px 18px; border-radius: 6px; font-size: 13px; font-weight: bold; text-decoration: none; }
+    .btn-primary { background: #0f172a; color: #ffffff; }
+    .btn-secondary { background: #f3f4f6; color: #374151; border: 1px solid #e5e7eb; }
+
+    /* Stats */
+    .stats { background: #f8fafc; border: 1px solid #e5e7eb; border-radius: 10px; padding: 18px 20px; margin-bottom: 8px; }
+    .stats-title { font-size: 13px; font-weight: bold; color: #0f172a; margin: 0 0 14px; }
+    .stats-grid { display: flex; gap: 0; }
+    .stat-cell { flex: 1; text-align: center; border-right: 1px solid #e5e7eb; }
+    .stat-cell:last-child { border-right: none; }
+    .stat-cell .s-num { font-size: 28px; font-weight: bold; color: #0f172a; }
+    .stat-cell .s-lbl { font-size: 11px; color: #9ca3af; margin-top: 2px; }
+
+    /* CTA footer */
+    .cta { background: linear-gradient(135deg, #0f172a 0%, #1e3a5f 100%); color: #fff; padding: 20px 32px; }
     .cta p { margin: 4px 0; font-size: 13px; opacity: 0.85; }
-    .footer { padding: 16px 32px; font-size: 11px; color: #999; text-align: center; }
+    .cta strong { opacity: 1; }
+
+    /* Footer */
+    .footer { padding: 14px 32px; font-size: 11px; color: #9ca3af; text-align: center; background: #f9fafb; border-top: 1px solid #e5e7eb; }
+
     @media (max-width: 480px) {
-      .content, .header, .summary, .cta, .footer { padding-left: 16px; padding-right: 16px; }
-      .details-grid, .stats-grid { grid-template-columns: 1fr; }
+      body { padding: 0; }
+      .wrapper { border-radius: 0; }
+      .header, .content, .cta, .footer, .summary { padding-left: 16px; padding-right: 16px; }
+      .stats-grid, .score-row { flex-direction: column; }
+      .stat-cell, .score-cell { border-right: none; border-bottom: 1px solid #e5e7eb; }
+      .stat-cell:last-child, .score-cell:last-child { border-bottom: none; }
+      .job-title { font-size: 16px; }
+      .btn-row { flex-direction: column; }
+      .btn { text-align: center; }
     }
   </style>
 </head>
 <body>
 <div class="wrapper">
+
   <div class="header">
-    <h1>Your Daily Job Matches</h1>
-    <p>{{DATE}} &nbsp;·&nbsp; {{TOTAL_RECOMMENDED}} recommended out of {{TOTAL_FOUND}} found</p>
+    <div class="header-top">
+      <div class="header-icon">🎯</div>
+      <div class="header-brand">Career-Ops German</div>
+    </div>
+    <h1 class="header-title">Your Daily Job Matches</h1>
+    <p class="header-sub">{{DATE}} &nbsp;·&nbsp; Automated scan across 7 German job portals</p>
+    <div class="header-badge">{{TOTAL_RECOMMENDED}} match{{TOTAL_RECOMMENDED_PLURAL}} out of {{TOTAL_FOUND}} scanned</div>
   </div>
 
   <div class="summary">
-    ✓ Scanned 7 German job portals &nbsp;·&nbsp; ✓ Analysis complete &nbsp;·&nbsp; ✓ Top picks below
+    <span>7 portals scanned</span>
+    <span>Claude AI scored every job</span>
+    <span>CV &amp; letter attached</span>
   </div>
 
   <div class="content">
     {{JOB_CARDS}}
 
     <div class="stats">
-      <h3>Today's Stats</h3>
+      <div class="stats-title">Today's Numbers</div>
       <div class="stats-grid">
-        <div class="stat"><div class="num">{{TOTAL_FOUND}}</div><div class="lbl">Jobs Found</div></div>
-        <div class="stat"><div class="num">{{TOTAL_RECOMMENDED}}</div><div class="lbl">Recommended</div></div>
-        <div class="stat"><div class="num">{{AVG_SCORE}}</div><div class="lbl">Avg Score /5</div></div>
+        <div class="stat-cell">
+          <div class="s-num">{{TOTAL_FOUND}}</div>
+          <div class="s-lbl">Jobs Scanned</div>
+        </div>
+        <div class="stat-cell">
+          <div class="s-num">{{TOTAL_RECOMMENDED}}</div>
+          <div class="s-lbl">Matched</div>
+        </div>
+        <div class="stat-cell">
+          <div class="s-num">{{AVG_SCORE}}</div>
+          <div class="s-lbl">Avg Score /5</div>
+        </div>
       </div>
     </div>
   </div>
 
   <div class="cta">
-    <p><strong>What's Next?</strong></p>
-    <p>1. Review the matches above &nbsp; 2. Download your German CV &amp; cover letter &nbsp; 3. Apply!</p>
-    <p style="margin-top:10px; opacity:0.6;">Next digest: Tomorrow at 10:15 AM CET &nbsp;·&nbsp; Career-Ops German</p>
+    <p><strong>What to do now:</strong></p>
+    <p>1. Read the match analysis above &nbsp; 2. Download PDF attachments &nbsp; 3. Apply directly</p>
+    <p style="margin-top:10px; opacity:0.55; font-size:12px;">Next digest arrives tomorrow morning &nbsp;·&nbsp; Career-Ops German</p>
   </div>
 
   <div class="footer">
-    Career-Ops German | Automated Job Search System<br/>
-    Scans: LinkedIn.de, Stepstone.de, Indeed.de, Xing.de, Glassdoor.de, Joblift.de, Honeypot.io
+    Career-Ops German &nbsp;|&nbsp; Automated Job Search System<br/>
+    Scans: LinkedIn.de · Stepstone.de · Indeed.de · Xing.de · Glassdoor.de · Joblift.de · Honeypot.io
   </div>
+
 </div>
 </body>
 </html>
