@@ -37,13 +37,15 @@ export async function saveAnalysis(jobId, analysisData) {
 
 export async function saveRecommendations(recommendations) {
   const runDate = new Date().toISOString().split('T')[0];
-  await client.from('recommendations').delete().eq('run_date', runDate);
+  // Only delete unemailed ones — keep morning's already-emailed recommendations intact
+  await client.from('recommendations').delete().eq('run_date', runDate).eq('emailed', false);
 
   const rows = recommendations.map((r, i) => ({
     job_id: r.jobId,
     analysis_id: r.analysisId,
     run_date: runDate,
     rank: i + 1,
+    emailed: false,
   }));
 
   const { data, error } = await client
@@ -52,6 +54,29 @@ export async function saveRecommendations(recommendations) {
     .select();
   if (error) logger.error('saveRecommendations failed', { error: error.message });
   return data ?? [];
+}
+
+export async function markRecommendationsEmailed(recIds) {
+  if (!recIds?.length) return;
+  const { error } = await client
+    .from('recommendations')
+    .update({ emailed: true })
+    .in('id', recIds);
+  if (error) logger.error('markRecommendationsEmailed failed', { error: error.message });
+}
+
+export async function getTodaysEmailedJobIds() {
+  const today = new Date().toISOString().split('T')[0];
+  const { data, error } = await client
+    .from('recommendations')
+    .select('job_id')
+    .eq('run_date', today)
+    .eq('emailed', true);
+  if (error) {
+    logger.error('getTodaysEmailedJobIds failed', { error: error.message });
+    return [];
+  }
+  return (data ?? []).map(r => r.job_id);
 }
 
 export async function saveCv(jobId, recommendationId, htmlContent, pdfPath) {
@@ -112,6 +137,7 @@ export async function getTodaysTopRecommendations() {
       job_analyses ( final_score, probability_percent, skill_gaps, why_match, red_flags, green_flags, recommendation )
     `)
     .eq('run_date', today)
+    .eq('emailed', false)
     .order('rank');
   if (error) {
     logger.error('getTodaysTopRecommendations failed', { error: error.message });

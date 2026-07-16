@@ -1,7 +1,7 @@
 import { scrapeAndStore } from './scrapers/index.js';
 import { analyzeJobs } from './analyzers/claude-analyzer.js';
 import { filterAndRank } from './analyzers/scoring.js';
-import { saveRecommendations, getTodaysTopRecommendations } from './database/supabase.js';
+import { saveRecommendations, getTodaysTopRecommendations, getTodaysEmailedJobIds } from './database/supabase.js';
 import { generateCVsForTop5 } from './generators/cv-generator.js';
 import { generateLettersForTop5 } from './generators/letter-generator.js';
 import { sendDailyDigest, sendErrorNotification } from './email/email-service.js';
@@ -15,9 +15,10 @@ async function cmdScrape() {
 async function cmdAnalyze() {
   const results = await analyzeJobs();
 
-  // Build scored list and save top-N as recommendations
+  // Exclude jobs already emailed today so the evening run gets fresh picks
+  const emailedJobIds = await getTodaysEmailedJobIds();
   const scoredJobs = results.map(r => ({ job: r.job, analysis: r.analysis, analysisId: r.analysisId }));
-  const topJobs = filterAndRank(scoredJobs);
+  const topJobs = filterAndRank(scoredJobs, emailedJobIds);
 
   if (topJobs.length === 0) {
     logger.warn('analyze: no jobs met the scoring threshold today');

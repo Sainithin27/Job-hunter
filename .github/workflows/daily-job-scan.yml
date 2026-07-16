@@ -2,8 +2,8 @@ name: Daily Job Scan
 
 on:
   schedule:
-    # 9 AM UTC = 10 AM CET (11 AM CEST in summer)
-    - cron: '0 9 * * *'
+    - cron: '0 8 * * *'   # 10 AM Germany time (CEST UTC+2)
+    - cron: '0 20 * * *'  # 10 PM Germany time (CEST UTC+2)
   workflow_dispatch:
     inputs:
       skip_email:

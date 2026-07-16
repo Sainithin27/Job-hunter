@@ -4,7 +4,7 @@ import { fileURLToPath } from 'url';
 import { dirname, join } from 'path';
 import { config } from '../utils/config.js';
 import { logger } from '../utils/logger.js';
-import { getTodaysTopRecommendations, getTodaysJobCount, logEmail } from '../database/supabase.js';
+import { getTodaysTopRecommendations, getTodaysJobCount, logEmail, markRecommendationsEmailed } from '../database/supabase.js';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const EMAIL_TEMPLATE = readFileSync(join(__dirname, '../../templates/email-template.html'), 'utf-8');
@@ -183,6 +183,8 @@ export async function sendDailyDigest() {
     messageId = info.messageId;
     status = 'sent';
     logger.info('email-service: sent successfully', { messageId });
+    // Mark these recommendations as emailed so evening run skips them
+    await markRecommendationsEmailed(recs.map(r => r.id));
   } catch (err) {
     logger.error('email-service: send failed', { err: err.message });
     status = 'failed';
